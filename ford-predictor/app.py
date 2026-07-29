@@ -194,7 +194,7 @@ with col4:
     st.markdown('</div>', unsafe_allow_html=True)
 
 predict = st.button("🏎️  Predict Market Value", use_container_width=True)
-show_chart = st.toggle("📉 Show depreciation curve", value=True) if not predict else True
+show_chart = st.checkbox("📉 Show mileage impact chart", value=True)
 
 def make_prediction(model_choice, year, mileage, engine_size, mpg, tax, transmission, fuel_type):
     trans_manual = 1 if transmission == "Manual" else 0
@@ -264,33 +264,31 @@ if predict:
         }
         </style>
         <div class="chart-card">
-            <div class="chart-title">📉 Value Over Time & Mileage</div>
+            <div class="chart-title">📉 Price vs Mileage (current year)</div>
         """, unsafe_allow_html=True)
 
-        age_range = [0, 1, 2, 3, 4, 5, 7, 10, 12, 15]
-        current_mileage = mileage
-        line1 = []
-        line2 = []
-        line3 = []
-        for a in age_range:
-            y = year + a
-            m = current_mileage + a * 8000
-            p1 = make_prediction(model_choice, y, m, engine_size, mpg, tax, transmission, fuel_type)
-            line1.append(p1)
-            p2 = make_prediction(model_choice, y, m * 1.3, engine_size, mpg, tax, transmission, fuel_type)
-            line2.append(p2)
-            p3 = make_prediction(model_choice, y, max(500, m * 0.7), engine_size, mpg, tax, transmission, fuel_type)
-            line3.append(p3)
+        mile_points = [0, 5000, 10000, 15000, 20000, 30000, 40000, 60000, 80000, 100000, 120000]
+        values_normal = []
+        values_high = []
+        values_low = []
+        for m in mile_points:
+            base = max(m, 500)
+            p1 = make_prediction(model_choice, year, base, engine_size, mpg, tax, transmission, fuel_type)
+            values_normal.append(p1)
+            p2 = make_prediction(model_choice, year, base * 1.3, engine_size, mpg, tax, transmission, fuel_type)
+            values_high.append(p2)
+            p3 = make_prediction(model_choice, year, max(500, base * 0.6), engine_size, mpg, tax, transmission, fuel_type)
+            values_low.append(p3)
 
         chart_df = pd.DataFrame({
-            "Year": age_range,
-            "Normal miles": line1,
-            "High miles (+30%)": line2,
-            "Low miles (-30%)": line3,
-        }).set_index("Year")
+            "Mileage": mile_points,
+            "Your spec": values_normal,
+            "Higher spec (+30%)": values_high,
+            "Lower spec (-40%)": values_low,
+        }).set_index("Mileage")
 
         st.line_chart(chart_df, use_container_width=True, height=240)
-        st.caption("‎  Projected value at different mileage levels over time")
+        st.caption("‎  Value at different mileage levels holding all other specs constant")
         st.markdown('</div>', unsafe_allow_html=True)
 
     with st.expander("📈 About This Model", expanded=False):
