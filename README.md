@@ -14,6 +14,7 @@ Python, XGBoost, Scikit-learn, Streamlit, Pandas
 
 ## Run locally
 ```bash
+cd ford-predictor
 pip install -r requirements.txt
 streamlit run app.py
 ```
